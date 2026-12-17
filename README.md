@@ -36,8 +36,8 @@
 
 从 [Releases](https://github.com/PeterLee1991/dewu-media-collector/releases/latest) 下载：
 
-- **安装版**：`DewuCollector-Setup-1.2.10.exe`，双击按向导安装；
-- **便携版**：`DewuCollector-1.2.10-portable.zip`，解压后直接运行 `DewuCollector.exe`，免安装。
+- **安装版**：`DewuCollector-Setup-1.2.12.exe`，双击按向导安装；
+- **便携版**：`DewuCollector-1.2.12-portable.zip`，解压后直接运行 `DewuCollector.exe`，免安装。
 
 安装版按向导安装即可：
 
@@ -60,6 +60,7 @@ python main.py
 ```bat
 python main.py --selftest   :: 打印目录、Tk、Pillow、库文件状态
 python main.py --probe      :: 只构造界面后退出，用于定位原生崩溃
+python main.py --logintest 30 :: 诊断浏览器登录取证：拉起登录页等 30 秒（不真正登录）
 ```
 
 ---
@@ -85,6 +86,9 @@ python main.py --probe      :: 只构造界面后退出，用于定位原生崩�
 
 - 用**系统自带**的 Edge/Chrome，独立 `--user-data-dir=<data>/browser`，不碰你自己的浏览数据；
 - 走 CDP：`--remote-debugging-port=<随机空闲端口>` → `/json/list` 取页面 → 自带 WebSocket 发命令；
+- 启动后会先确认页面真能执行 JS（`location.href`）；Edge/Chrome 首次启动偶尔渲染进程崩溃只剩空白页，程序会结束该独立配置的浏览器并自动重启（最多 3 次），不需要手动重点；
+- 等待登录期间每 4 秒探活，页面崩溃或窗口被关都会在日志说明；浏览器 stderr 写入 `data/logs/browser-login.log`；
+- 若程序所在目录带 Windows 的 **Low 完整性标签**（如某些工作区/受限目录），冻结 exe 会以低完整性运行，它启动的 Edge/Chrome 渲染进程会空白或崩溃。1.2.12 起启动浏览器前会检测并直接给出提示：把便携版解压到桌面或其他普通目录后再运行，或用管理员执行 `icacls "<程序目录>" /setintegritylevel "(OI)(CI)M" /T`；
 - 读 `Storage.getCookies`（**能读 httpOnly**，`document.cookie` 读不到）＋ localStorage；
 - 候选 token：cookie 里的 `x-auth-token` / `duToken`，localStorage 里名字含 token/auth/ticket 的项；
 - 验证：拿 token 打一次 `sns-rec/v1/uhomepage/contents`，`code == 200` 才算通过。
@@ -445,7 +449,8 @@ dewu-collector/
 **图片下载很慢** — 检查请求间隔与并发；图片质量选「中等」可省 4/5 流量。
 **打包后窗口一闪就没 / 提示 0xC0000005** — 见第九节的两个坑（Tcl 库已修；游戏加加要退出）。
 **浏览器登录窗口开着但一直「等待登录中」** — 确认是在那个新窗口里登录的（手机号+验证码），登录后页面要加载完；
-若换过浏览器配置文件，程序读的是 `data/browser`，登录态不共享你日常浏览器的。
+若换过浏览器配置文件，程序读的是 `data/browser`，登录态不共享你日常浏览器的。新版会自动检测渲染进程是否崩溃并重启登录窗口（最多 3 次）；若仍停在空白页，把 `data\logs\browser-login.log` 尾部发出来即可定位。
+**浏览器登录提示「低完整性级别（Low，0x1000）」/ 空白页** — 程序所在目录带 Windows 的 Low 完整性标签，exe 会降级运行，启动的 Edge/Chrome 必崩（日志里是 `0x517a7ed`、`msedge_elf.dll`）。把程序复制/解压到桌面后运行；或管理员执行 `icacls "<程序目录>" /setintegritylevel "(OI)(CI)M" /T`，再用 `icacls "<程序目录>"` 确认显示 `Medium Mandatory Level`。诊断可用 `DewuCollector.exe --selftest`（看 `INTEGRITY` 行）和 `DewuCollector.exe --logintest 30`。
 **本机没有 Edge/Chrome** — 改用「② 从手机/模拟器抓取」或手工粘贴。
 **免凭证下载拿不到「该博主全部作品」** — 设计如此：分享页只含单篇内容，没有作品列表接口（已实测 30+ 路径）。
 **「采集选中」只拿到十几篇、再次点显示「拿到 0 篇」** — 已修。接口每页只给 14~17 篇（`pageSize` 传多少都无效），旧版增量模式遇到「整页都是已有的」就直接停，若库里只有最新 1 页（之前点过「仅最新」）就永远补不齐老作品。现在库里记 `authors.full_synced`：没完整翻到过最后一页的博主会一路翻到底（实测该博主 3076 篇，翻完 124 秒 200+ 页），翻完标记 1，之后增量模式才允许提前收工。
@@ -473,8 +478,8 @@ dewu-collector/
 
 | 形态 | 命令 | 产物 | 说明 |
 | --- | --- | --- | --- |
-| 安装版（推荐分发） | `build.ps1 -Mode installer` | `dist\DewuCollector-Setup-1.2.10.exe`（约 24.5 MB） | 需要 Inno Setup 6（会自动找 PATH 或 `%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe`） |
-| 目录版 | `build.ps1` | `dist\DewuCollector\` + `dist\DewuCollector-1.2.10-portable.zip`（约 32 MB） | 免解包，启动快，最稳 |
+| 安装版（推荐分发） | `build.ps1 -Mode installer` | `dist\DewuCollector-Setup-1.2.12.exe`（约 24.5 MB） | 需要 Inno Setup 6（会自动找 PATH 或 `%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe`） |
+| 目录版 | `build.ps1` | `dist\DewuCollector\` + `dist\DewuCollector-1.2.12-portable.zip`（约 32 MB） | 免解包，启动快，最稳 |
 | 单文件 | `build.ps1 -Mode single` | `dist\DewuCollector.exe`（约 30 MB） | 单 exe 便携，启动要先解包到 %TEMP% |
 
 ```powershell

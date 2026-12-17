@@ -122,6 +122,12 @@ def _selftest() -> int:
     except Exception as e:
         print("CRED        : FAIL", e)
     try:
+        from app.browser_login import process_integrity_rid
+        rid = process_integrity_rid()
+        print("INTEGRITY   :", ("%#x" % rid) if rid is not None else "unknown")
+    except Exception as e:
+        print("INTEGRITY   : FAIL", e)
+    try:
         from app import emu
         st = emu.status()
         print("EMU         : root=%s emu=%s sysimg=%s running=%s free=%sGB"
@@ -188,12 +194,38 @@ def _probe() -> int:
     return 0
 
 
+def _logintest() -> int:
+    """诊断：按界面相同流程拉起浏览器登录页并等 N 秒（默认 30），只验启动与探活。"""
+    from app import browser_login
+    secs = 30
+    try:
+        i = sys.argv.index("--logintest")
+        if i + 1 < len(sys.argv):
+            secs = max(1, int(sys.argv[i + 1]))
+    except Exception:
+        pass
+
+    def on_status(s: str) -> None:
+        print("[logintest] " + str(s), flush=True)
+
+    headers, logs = browser_login.login_and_grab(timeout=secs, on_status=on_status)
+    rid = browser_login.process_integrity_rid()
+    print("[logintest] INTEGRITY=%s" % (("%#x" % rid) if rid is not None else "unknown"), flush=True)
+    print("[logintest] RESULT=%s" % ("OK" if headers else "NO_CRED"), flush=True)
+    if headers:
+        print("[logintest] KEYS=" + ",".join(sorted(headers.keys())), flush=True)
+    print("[logintest] LOGS_START\n" + logs + "\n[logintest] LOGS_END", flush=True)
+    return 0 if headers else 2
+
+
 def main() -> int:
     _patch_std()
     _enable_faultlog()
     _enable_thread_hook()
     if "--selftest" in sys.argv:
         return _selftest()
+    if "--logintest" in sys.argv:
+        return _logintest()
     if "--idle" in sys.argv:
         return _idle()
     if "--tkbare" in sys.argv:

@@ -1,8 +1,8 @@
 ; 得物博主作品采集器 —— Inno Setup 安装脚本
-; 由 build.ps1 -Mode installer 调用；也可手动：ISCC /DMyAppVersion=1.2.10 /DBuildDir=... installer\DewuCollector.iss
+; 由 build.ps1 -Mode installer 调用；也可手动：ISCC /DMyAppVersion=1.2.12 /DBuildDir=... installer\DewuCollector.iss
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.2.10"
+  #define MyAppVersion "1.2.12"
 #endif
 #ifndef BuildDir
   #define BuildDir "..\dist\_stage\DewuCollector"

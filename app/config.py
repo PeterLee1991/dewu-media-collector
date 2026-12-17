@@ -36,7 +36,7 @@ def _resolve_base_dir() -> Path:
     return Path(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-APP_VERSION = "1.2.10"
+APP_VERSION = "1.2.12"
 
 BASE_DIR = _resolve_base_dir()
 DATA_DIR = BASE_DIR / "data"

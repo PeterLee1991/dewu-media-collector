@@ -17,7 +17,7 @@ if (-not $py) {
     Write-Host '未找到 Python：请先安装并加入 PATH，或设置 DEWU_PYTHON 指向 python.exe' -ForegroundColor Red
     exit 1
 }
-$version = '1.2.10'
+$version = '1.2.11'
 if (Test-Path 'app\config.py') {
     $m = Select-String -Path 'app\config.py' -Pattern '^\s*APP_VERSION\s*=\s*["'']([^"'']+)["'']' | Select-Object -First 1
     if ($m) { $version = $m.Matches[0].Groups[1].Value }
