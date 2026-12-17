@@ -1,0 +1,31 @@
+# 运行数据（含凭证、登录态、数据库、下载产物、日志）
+data/
+apk/
+*.db
+*.db-journal
+*.log
+
+# 打包产物与临时目录
+build/
+dist/
+_archive/
+_probe/
+_tmp/
+*.spec.bak
+shot-*.png
+
+# 自动导出的 Tcl/Tk 库（由 tools/export_tcl.py 生成）
+vendor/tcl/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
