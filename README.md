@@ -34,14 +34,19 @@
 
 ### 普通用户：安装版（推荐）
 
-双击 `DewuCollector-Setup-1.2.10.exe` 按向导安装即可：
+从 [Releases](https://github.com/PeterLee1991/dewu-media-collector/releases/latest) 下载：
+
+- **安装版**：`DewuCollector-Setup-1.2.10.exe`，双击按向导安装；
+- **便携版**：`DewuCollector-1.2.10-portable.zip`，解压后直接运行 `DewuCollector.exe`，免安装。
+
+安装版按向导安装即可：
 
 - 默认装到 `%LOCALAPPDATA%\DewuCollector`，按当前用户安装，不需要管理员权限；
 - 自动创建开始菜单和桌面快捷方式，安装完可直接启动；
 - 卸载时会询问是否同时删除 `data\`（作品库、设置、凭证、内置模拟器镜像，约 4~5 GB）；选“否”则保留数据，重装后继续用；
 - 若安装时出现「错误 5: 拒绝访问」或创建快捷方式/卸载项被拦截，请放行本安装程序（未签名，部分安全软件会拦截）后重试。
 
-### 从源码 / 便携版运行
+### 从源码运行
 
 ```bat
 pip install -r requirements.txt
